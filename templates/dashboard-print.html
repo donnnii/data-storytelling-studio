@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aruna, Kopi yang Kehilangan Lahan Terbaiknya | Contoh ringkasan statis</title>
+<!-- TEMPLATE · Dashboard-print (A4 portrait 210 x 297 mm, static, no JavaScript). FICTIONAL sample.
+     Copy to output/<project>/dashboard-print.html, replace the charts + copy with your story.json data
+     (scripts/chart_svg.py builds the inline SVG), then export:
+       python scripts/export_print.py output/<project>/dashboard-print.html --out-dir output/<project> --name dashboard --png --pdf -->
+<style>
+:root{
+  --paper:#F6F7F9; --surface:#FFFFFF; --ink:#0F172A; --ink-soft:#334155; --muted:#64748B;
+  --line:#DDE3EA; --accent:#1D4ED8; --teal:#0E9384; --gold:#D97706;
+  --sans:"Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --serif:"Palatino Linotype","Book Antiqua",Palatino,"Iowan Old Style",Georgia,serif;
+}
+*{box-sizing:border-box}
+@page{size:210mm 297mm;margin:0}
+html,body{margin:0;padding:0}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);
+     -webkit-print-color-adjust:exact;print-color-adjust:exact;text-rendering:geometricPrecision}
+.page{width:210mm;height:297mm;overflow:hidden;position:relative;background:var(--paper);padding:10.2mm 12mm 10mm;
+      display:flex;flex-direction:column;justify-content:space-between}
+.page::before{content:"";position:absolute;top:0;left:0;right:0;height:2.4mm;
+              background:linear-gradient(90deg,var(--ink) 0 66%,var(--accent) 66% 100%)}
+.page > *{flex:0 0 auto}
+@media screen{
+  body{background:#C9D0DA;padding:24px;display:flex;justify-content:center}
+  .page{flex:0 0 auto;box-shadow:0 14px 44px rgba(20,15,8,.25)}
+}
+@media print{body{background:none;padding:0;display:block}.page{box-shadow:none;margin:0}}
+
+/* masthead */
+.kicker{display:flex;align-items:center;gap:3mm;margin:0 0 1.9mm;font:700 8pt/1 var(--sans);letter-spacing:.15em;text-transform:uppercase;color:var(--accent)}
+.kicker::after{content:"";height:1px;flex:1;background:var(--line)}
+.kicker span{color:var(--muted);letter-spacing:.1em}
+h1{margin:0 0 2mm;font:700 28.5pt/1.03 var(--serif);letter-spacing:-.015em;color:var(--ink)}
+h1 .accent{color:var(--accent)}
+.standfirst{margin:0;max-width:170mm;font:400 10.1pt/1.42 var(--serif);color:var(--ink-soft)}
+
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3.4mm}
+.kpi{background:var(--surface);border:1px solid var(--line);border-top:2.2pt solid var(--ink);padding:2.2mm 2.6mm 2.1mm;min-width:0}
+.kpi--hero{border-top-color:var(--accent)}
+.kpi-value{white-space:nowrap;color:var(--ink);line-height:1}
+.kpi-value .num{font:700 22pt/1 var(--serif);letter-spacing:-.01em}
+.kpi-value .unit{font:700 9.4pt/1 var(--sans);letter-spacing:0;margin-left:1mm;color:var(--muted)}
+.kpi--hero .kpi-value .num,.kpi--hero .kpi-value .unit{color:var(--accent)}
+.kpi-label{margin-top:1.5mm;font:700 7pt/1.2 var(--sans);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.kpi-note{margin-top:.7mm;font:400 7pt/1.25 var(--sans);color:var(--muted);white-space:nowrap}
+
+/* rows */
+.row{display:grid;gap:5mm;align-items:stretch}
+.row--hero{grid-template-columns:118mm 63mm}
+.row--support,.row--bottom{grid-template-columns:88mm 93mm}
+figure{margin:0;min-width:0}
+figure svg{display:block;width:100%;height:auto}
+.source{margin:1.2mm 0 0;font:400 7.15pt/1.32 var(--sans);color:var(--muted)}
+.source strong{font-weight:700;color:var(--muted)}
+.source .sw{display:inline-block;width:2.1mm;height:2.1mm;border-radius:.4mm;vertical-align:-.2mm;margin:0 .6mm 0 1mm}
+.source .sw:first-child{margin-left:0}
+
+/* insight panel */
+.insights{background:var(--ink);color:var(--paper);padding:3.6mm 4.1mm 3mm;display:flex;flex-direction:column;gap:1.8mm}
+.insights h2{margin:0;font:700 7.4pt/1.1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#FBBF24}
+.insight{display:grid;grid-template-columns:5.6mm 1fr;gap:1.6mm}
+.insight .num{font:700 10pt/1.05 var(--serif);color:#FBBF24}
+.insight p{margin:0;font:400 7.4pt/1.36 var(--sans);color:#E2E8F0}
+.insight p strong{color:#FFFFFF;font-weight:700}
+.insights .foot{margin-top:auto;padding-top:1.7mm;border-top:1px solid rgba(248,250,252,.2);font:400 7pt/1.32 var(--sans);color:#A9B4C4}
+
+/* closing + footer */
+.closing{border-left:3pt solid var(--accent);padding:.6mm 0 .6mm 3.8mm}
+.pull{margin:0;max-width:178mm;font:italic 700 11.8pt/1.26 var(--serif);color:var(--ink);letter-spacing:-.005em}
+.pull-note{margin:1mm 0 0;max-width:174mm;font:400 7.85pt/1.38 var(--sans);color:var(--muted)}
+.colophon{display:flex;justify-content:space-between;align-items:flex-start;gap:6mm;border-top:1px solid var(--line);padding-top:1.6mm;
+          font:400 7pt/1.34 var(--sans);color:var(--muted)}
+.colophon strong{font-weight:700;color:var(--ink)}
+.colophon-left{max-width:148mm}
+.colophon-right{text-align:right;white-space:nowrap}
+.colophon-right span{display:block;color:var(--accent);font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:7pt}
+</style>
+</head>
+<body>
+<main class="page" id="dashboard-print">
+
+  <header class="masthead">
+    <p class="kicker">Koperasi Kopi Aruna · Contoh template · 2026</p>
+    <h1>Kopi yang Kehilangan<br><span class="accent">Lahan Terbaiknya</span></h1>
+    <p class="standfirst">Harga jual dan ekspor Aruna mencetak rekor, tetapi kebun menua, hama menyebar, dan margin menyusut. Semua angka di halaman ini fiktif dan hanya untuk mendemokan template.</p>
+  </header>
+
+  <section class="kpis" aria-label="Angka kunci (contoh)">
+    <div class="kpi kpi--hero"><div class="kpi-value"><span class="num">Rp 48,2</span><span class="unit">rb/kg</span></div><div class="kpi-label">Harga rata-rata 2025</div><div class="kpi-note">naik 22% dari 2021</div></div>
+    <div class="kpi"><div class="kpi-value"><span class="num">1.240</span><span class="unit">ton</span></div><div class="kpi-label">Ekspor 2025</div><div class="kpi-note">rekor · +9,7% dari 2024</div></div>
+    <div class="kpi"><div class="kpi-value"><span class="num">61</span><span class="unit">%</span></div><div class="kpi-label">Kebun berumur &gt;20 tahun</div><div class="kpi-note">5.124 dari 8.400 ha</div></div>
+    <div class="kpi"><div class="kpi-value"><span class="num">−2,4</span><span class="unit">%/tahun</span></div><div class="kpi-label">Tren produktivitas</div><div class="kpi-note">2020–25 · 1,18→1,05 ton/ha</div></div>
+  </section>
+
+  <section class="row row--hero" aria-label="Umur kebun dan temuan utama">
+    <figure>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 208" width="100%" role="img" aria-label="Grafik batang luas kebun per kelas umur: &gt;30 tahun 1.860 ha; 21–30 tahun 3.264 ha; 11–20 tahun 2.184 ha; ≤10 tahun 1.092 ha." style="display:block;width:100%;height:auto;font-family:'Segoe UI', 'Helvetica Neue', Arial, sans-serif"><title>Grafik batang luas kebun per kelas umur: &gt;30 tahun 1.860 ha; 21–30 tahun 3.264 ha; 11–20 tahun 2.184 ha; ≤10 tahun 1.092 ha.</title><text x="0" y="14" font-size="13.5" font-weight="700" fill="#0F172A">61% kebun berumur lebih dari 20 tahun</text><text x="0" y="29" font-size="10" fill="#64748B">Luas kebun per kelas umur (ha), 2025</text><rect x="78" y="49.125" width="304" height="17" rx="2" fill="#EEF2F6"/><rect x="78" y="49.125" width="173.24" height="17" rx="2" fill="#1D4ED8"/><text x="71" y="57.625" text-anchor="end" dominant-baseline="central" font-size="11" fill="#0F172A" font-weight="700">&gt;30 tahun</text><text x="256.24" y="57.625" dominant-baseline="central" font-size="11" font-weight="700" fill="#0F172A">1.860 ha</text><rect x="78" y="90.375" width="304" height="17" rx="2" fill="#EEF2F6"/><rect x="78" y="90.375" width="304.00" height="17" rx="2" fill="#1D4ED8"/><text x="71" y="98.875" text-anchor="end" dominant-baseline="central" font-size="11" fill="#0F172A" font-weight="700">21–30 tahun</text><text x="387.00" y="98.875" dominant-baseline="central" font-size="11" font-weight="700" fill="#0F172A">3.264 ha</text><rect x="78" y="131.625" width="304" height="17" rx="2" fill="#EEF2F6"/><rect x="78" y="131.625" width="203.41" height="17" rx="2" fill="#CBD5E1"/><text x="71" y="140.125" text-anchor="end" dominant-baseline="central" font-size="11" fill="#64748B" font-weight="400">11–20 tahun</text><text x="286.41" y="140.125" dominant-baseline="central" font-size="11" font-weight="700" fill="#0F172A">2.184 ha</text><rect x="78" y="172.875" width="304" height="17" rx="2" fill="#EEF2F6"/><rect x="78" y="172.875" width="101.71" height="17" rx="2" fill="#CBD5E1"/><text x="71" y="181.375" text-anchor="end" dominant-baseline="central" font-size="11" fill="#64748B" font-weight="400">≤10 tahun</text><text x="184.71" y="181.375" dominant-baseline="central" font-size="11" font-weight="700" fill="#0F172A">1.092 ha</text></svg>
+      <figcaption class="source"><strong>Sumber:</strong> Data contoh fiktif · survei kebun 2025, 8.400 ha. Kelas umur menurut tahun tanam; 61% = 5.124 ha berumur &gt;20 tahun.</figcaption>
+    </figure>
+    <aside class="insights" aria-label="Yang perlu diketahui">
+      <h2>Yang perlu diketahui</h2>
+      <div class="insight"><div class="num">01</div><p><strong>Margin menyusut.</strong> Harga jual naik 22% (Rp 39,5 → 48,2 ribu/kg), tetapi biaya produksi naik 48% → margin turun ke Rp 12,6 ribu/kg.</p></div>
+      <div class="insight"><div class="num">02</div><p><strong>Kebun menua.</strong> 61% dari 8.400 ha berumur &gt;20 tahun (5.124 ha); hanya 1.092 ha (13%) kebun berumur ≤10 tahun.</p></div>
+      <div class="insight"><div class="num">03</div><p><strong>Hama menumpuk.</strong> 312 ha terserang hama; 86% di Sukamaju (9,4% wilayah) dan Cikarang (7,8%).</p></div>
+      <p class="foot">Contoh template fiktif — semua angka tidak nyata dan tidak boleh dikutip.</p>
+    </aside>
+  </section>
+
+  <section class="row row--support" aria-label="Hama per kecamatan dan desa berisiko tertinggi">
+    <figure>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 324 160" width="100%" role="img" aria-label="Grafik batang proporsi luas wilayah terserang hama: Sukamaju 9,4%, Cikarang 7,8%, Tanjung 2,1%." style="display:block;width:100%;height:auto;font-family:'Segoe UI', 'Helvetica Neue', Arial, sans-serif"><title>Grafik batang proporsi luas wilayah terserang hama: Sukamaju 9,4%, Cikarang 7,8%, Tanjung 2,1%.</title><text x="0" y="14" font-size="13.5" font-weight="700" fill="#0F172A">Hama menumpuk di Sukamaju dan Cikarang</text><text x="0" y="29" font-size="10" fill="#64748B">Luas wilayah terserang hama (%), 2025</text><rect x="78" y="48" width="188" height="17" rx="2" fill="#EEF2F6"/><rect x="78" y="48" width="188.00" height="17" rx="2" fill="#1D4ED8"/><text x="71" y="56.5" text-anchor="end" dominant-baseline="central" font-size="11" fill="#0F172A" font-weight="700">Sukamaju</text><text x="271.00" y="56.5" dominant-baseline="central" font-size="11" font-weight="700" fill="#0F172A">9,4%</text><rect x="78" y="87" width="188" height="17" rx="2" fill="#EEF2F6"/><rect x="78" y="87" width="156.00" height="17" rx="2" fill="#1D4ED8"/><text x="71" y="95.5" text-anchor="end" dominant-baseline="central" font-size="11" fill="#0F172A" font-weight="700">Cikarang</text><text x="239.00" y="95.5" dominant-baseline="central" font-size="11" font-weight="700" fill="#0F172A">7,8%</text><rect x="78" y="126" width="188" height="17" rx="2" fill="#EEF2F6"/><rect x="78" y="126" width="42.00" height="17" rx="2" fill="#CBD5E1"/><text x="71" y="134.5" text-anchor="end" dominant-baseline="central" font-size="11" fill="#64748B" font-weight="400">Tanjung</text><text x="125.00" y="134.5" dominant-baseline="central" font-size="11" font-weight="700" fill="#0F172A">2,1%</text></svg>
+      <figcaption class="source"><strong>Sumber:</strong> Data contoh fiktif · pencatatan hama 2025. Total 312 ha terserang; Sukamaju + Cikarang = 86% total.</figcaption>
+    </figure>
+    <figure>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 368 200" width="100%" role="img" aria-label="Grafik batang sepuluh desa dengan indeks risiko kebun tertinggi: Wanasari 0,82; Mekarsari 0,78; Cibeureum 0,74; Pasirjaya 0,71; Cimuncang 0,68; Sukamulya 0,65; Kertajaya 0,62; Cipinang 0,59; Sindangjaya 0,56; Girimukti 0,53. Enam di Sukamaju, empat di Cikarang." style="display:block;width:100%;height:auto;font-family:'Segoe UI', 'Helvetica Neue', Arial, sans-serif"><title>Grafik batang sepuluh desa dengan indeks risiko kebun tertinggi: Wanasari 0,82; Mekarsari 0,78; Cibeureum 0,74; Pasirjaya 0,71; Cimuncang 0,68; Sukamulya 0,65; Kertajaya 0,62; Cipinang 0,59; Sindangjaya 0,56; Girimukti 0,53. Enam di Sukamaju, empat di Cikarang.</title><text x="0" y="14" font-size="13.5" font-weight="700" fill="#0F172A">Enam dari 10 desa teratas di Sukamaju</text><text x="0" y="29" font-size="10" fill="#64748B">Indeks risiko kebun rata-rata per desa, 0–1 (10 tertinggi)</text><rect x="78" y="41.62" width="232" height="11.76" rx="2" fill="#EEF2F6"/><rect x="78" y="41.62" width="232.00" height="11.76" rx="2" fill="#1D4ED8"/><text x="71" y="47.5" text-anchor="end" dominant-baseline="central" font-size="11" fill="#0F172A" font-weight="400">Wanasari</text><text x="315.00" y="47.5" dominant-baseline="central" font-size="11" font-weight="700" fill="#0F172A">0,82</text><rect x="78" y="62.62" width="232" height="11.76" rx="2" fill="#EEF2F6"/><rect x="78" y="62.62" width="220.68" height="11.76" rx="2" fill="#1D4ED8"/><text x="71" y="68.5" text-anchor="end" dominant-baseline="central" font-size="11" fill="#0F172A" font-weight="400">Mekarsari</text><text x="303.68" y="68.5" dominant-baseline="central" font-size="11" font-weight="700" fill="#0F172A">0,78</text><rect x="78" y="83.62" width="232" height="11.76" rx="2" fill="#EEF2F6"/><rect x="78" y="83.62" width="209.37" height="11.76" rx="2" fill="#0E9384"/><text x="71" y="89.5" text-anchor="end" dominant-baseline="central" font-size="11" fill="#0F172A" font-weight="400">Cibeureum</text><text x="292.37" y="89.5" dominant-baseline="central" font-size="11" font-weight="700" fill="#0F172A">0,74</text><rect x="78" y="104.62" width="232" height="11.76" rx="2" fill="#EEF2F6"/><rect x="78" y="104.62" width="200.88" height="11.76" rx="2" fill="#1D4ED8"/><text x="71" y="110.5" text-anchor="end" dominant-baseline="central" font-size="11" fill="#0F172A" font-weight="400">Pasirjaya</text><text x="283.88" y="110.5" dominant-baseline="central" font-size="11" font-weight="700" fill="#0F172A">0,71</text><rect x="78" y="125.62" width="232" height="11.76" rx="2" fill="#EEF2F6"/><rect x="78" y="125.62" width="192.39" height="11.76" rx="2" fill="#1D4ED8"/><text x="71" y="131.5" text-anchor="end" dominant-baseline="central" font-size="11" fill="#0F172A" font-weight="400">Cimuncang</text><text x="275.39" y="131.5" dominant-baseline="central" font-size="11" font-weight="700" fill="#0F172A">0,68</text><rect x="78" y="146.62" width="232" height="11.76" rx="2" fill="#EEF2F6"/><rect x="78" y="146.62" width="183.90" height="11.76" rx="2" fill="#0E9384"/><text x="71" y="152.5" text-anchor="end" dominant-baseline="central" font-size="11" fill="#0F172A" font-weight="400">Sukamulya</text><text x="266.90" y="152.5" dominant-baseline="central" font-size="11" font-weight="700" fill="#0F172A">0,65</text><rect x="78" y="167.62" width="232" height="11.76" rx="2" fill="#EEF2F6"/><rect x="78" y="167.62" width="175.41" height="11.76" rx="2" fill="#1D4ED8"/><text x="71" y="173.5" text-anchor="end" dominant-baseline="central" font-size="11" fill="#0F172A" font-weight="400">Kertajaya</text><text x="258.41" y="173.5" dominant-baseline="central" font-size="11" font-weight="700" fill="#0F172A">0,62</text><rect x="78" y="188.62" width="232" height="11.76" rx="2" fill="#EEF2F6"/><rect x="78" y="188.62" width="166.93" height="11.76" rx="2" fill="#0E9384"/><text x="71" y="194.5" text-anchor="end" dominant-baseline="central" font-size="11" fill="#0F172A" font-weight="400">Cipinang</text><text x="249.93" y="194.5" dominant-baseline="central" font-size="11" font-weight="700" fill="#0F172A">0,59</text><rect x="78" y="209.62" width="232" height="11.76" rx="2" fill="#EEF2F6"/><rect x="78" y="209.62" width="158.44" height="11.76" rx="2" fill="#1D4ED8"/><text x="71" y="215.5" text-anchor="end" dominant-baseline="central" font-size="11" fill="#0F172A" font-weight="400">Sindangjaya</text><text x="241.44" y="215.5" dominant-baseline="central" font-size="11" font-weight="700" fill="#0F172A">0,56</text><rect x="78" y="230.62" width="232" height="11.76" rx="2" fill="#EEF2F6"/><rect x="78" y="230.62" width="149.95" height="11.76" rx="2" fill="#0E9384"/><text x="71" y="236.5" text-anchor="end" dominant-baseline="central" font-size="11" fill="#0F172A" font-weight="400">Girimukti</text><text x="232.95" y="236.5" dominant-baseline="central" font-size="11" font-weight="700" fill="#0F172A">0,53</text></svg>
+      <figcaption class="source"><strong>Sumber:</strong> Data contoh fiktif.<span class="sw" style="background:#1D4ED8"></span>Sukamaju (6 desa)<span class="sw" style="background:#0E9384"></span>Cikarang (4 desa). Indeks risiko rata-rata per desa; desa lain tidak ditampilkan.</figcaption>
+    </figure>
+  </section>
+
+  <section class="row row--bottom" aria-label="Harga, biaya, dan kontribusinya">
+    <figure>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 168" width="100%" role="img" aria-label="Grafik garis 2021–2025: harga jual naik dari 39,5 ke 48,2; biaya produksi naik dari 24,1 ke 35,6; margin turun dari 15,4 ke 12,6 ribu rupiah per kg." style="display:block;width:100%;height:auto;font-family:'Segoe UI', 'Helvetica Neue', Arial, sans-serif"><title>Grafik garis 2021–2025: harga jual naik dari 39,5 ke 48,2; biaya produksi naik dari 24,1 ke 35,6; margin turun dari 15,4 ke 12,6 ribu rupiah per kg.</title><text x="0" y="14" font-size="13.5" font-weight="700" fill="#0F172A">Harga naik, margin menipis</text><text x="0" y="29" font-size="10" fill="#64748B">Harga jual, biaya produksi, dan margin (Rp ribu/kg), 2021–2025</text><line x1="44" y1="140.00" x2="238" y2="140.00" stroke="#DDE3EA" stroke-width="0.8"/><text x="37" y="140.00" text-anchor="end" dominant-baseline="central" font-size="10" fill="#64748B">0</text><line x1="44" y1="119.40" x2="238" y2="119.40" stroke="#DDE3EA" stroke-width="0.8"/><text x="37" y="119.40" text-anchor="end" dominant-baseline="central" font-size="10" fill="#64748B">10</text><line x1="44" y1="98.80" x2="238" y2="98.80" stroke="#DDE3EA" stroke-width="0.8"/><text x="37" y="98.80" text-anchor="end" dominant-baseline="central" font-size="10" fill="#64748B">20</text><line x1="44" y1="78.20" x2="238" y2="78.20" stroke="#DDE3EA" stroke-width="0.8"/><text x="37" y="78.20" text-anchor="end" dominant-baseline="central" font-size="10" fill="#64748B">30</text><line x1="44" y1="57.60" x2="238" y2="57.60" stroke="#DDE3EA" stroke-width="0.8"/><text x="37" y="57.60" text-anchor="end" dominant-baseline="central" font-size="10" fill="#64748B">40</text><line x1="44" y1="37.00" x2="238" y2="37.00" stroke="#DDE3EA" stroke-width="0.8"/><text x="37" y="37.00" text-anchor="end" dominant-baseline="central" font-size="10" fill="#64748B">50</text><text x="44.00" y="156" text-anchor="start" font-size="10" fill="#64748B">2021</text><text x="92.50" y="156" text-anchor="middle" font-size="10" fill="#64748B">2022</text><text x="141.00" y="156" text-anchor="middle" font-size="10" fill="#64748B">2023</text><text x="189.50" y="156" text-anchor="middle" font-size="10" fill="#64748B">2024</text><text x="238.00" y="156" text-anchor="end" font-size="10" fill="#64748B">2025</text><path d="M44.00,58.63 L92.50,53.48 L141.00,46.27 L189.50,43.59 L238.00,40.71" fill="none" stroke="#0E9384" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><circle cx="238.00" cy="40.71" r="2.9" fill="#0E9384" stroke="#FFFFFF" stroke-width="1"/><path d="M44.00,90.35 L92.50,86.44 L141.00,79.23 L189.50,72.43 L238.00,66.66" fill="none" stroke="#1D4ED8" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><circle cx="238.00" cy="66.66" r="2.9" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1"/><path d="M44.00,108.28 L92.50,107.04 L141.00,107.04 L189.50,111.16 L238.00,114.04" fill="none" stroke="#D97706" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1"/><circle cx="238.00" cy="114.04" r="2.9" fill="#D97706" stroke="#FFFFFF" stroke-width="1"/><text x="246" y="114.04" dominant-baseline="central" font-size="10.5" font-weight="600" fill="#0F172A">Margin</text><text x="246" y="66.66" dominant-baseline="central" font-size="10.5" font-weight="600" fill="#0F172A">Biaya produksi</text><text x="246" y="42.00" dominant-baseline="central" font-size="10.5" font-weight="600" fill="#0F172A">Harga jual</text><line x1="44" y1="140" x2="238" y2="140" stroke="#64748B" stroke-width="0.8"/></svg>
+      <figcaption class="source"><strong>Sumber:</strong> Data contoh fiktif · rata-rata tertimbang 9 desa, 2021–2025. Harga jual +22%, biaya produksi +48%, margin −18%.</figcaption>
+    </figure>
+    <figure>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352 160" width="100%" role="img" aria-label="Grafik batang divergen kontribusi kenaikan biaya 2021–2025: pupuk &amp; nutrisi +5,8; tenaga kerja +3,6; pestisida &amp; hama +1,9; transportasi +0,6; lain-lain −0,4 ribu rupiah per kg." style="display:block;width:100%;height:auto;font-family:'Segoe UI', 'Helvetica Neue', Arial, sans-serif"><title>Grafik batang divergen kontribusi kenaikan biaya 2021–2025: pupuk &amp; nutrisi +5,8; tenaga kerja +3,6; pestisida &amp; hama +1,9; transportasi +0,6; lain-lain −0,4 ribu rupiah per kg.</title><text x="0" y="14" font-size="13.5" font-weight="700" fill="#0F172A">Pupuk mendorong kenaikan biaya</text><text x="0" y="29" font-size="10" fill="#64748B">Kontribusi kenaikan biaya 2021–2025 (Rp ribu/kg)</text><line x1="162.81" y1="37" x2="162.81" y2="154" stroke="#64748B" stroke-width="1"/><text x="101.8" y="48.7" text-anchor="end" dominant-baseline="central" font-size="11" font-weight="600" fill="#0F172A">Pupuk &amp; nutrisi</text><rect x="162.81" y="41.914" width="145.19" height="13.572" rx="2" fill="#1D4ED8"/><text x="314.00" y="48.7" dominant-baseline="central" font-size="11" font-weight="700" fill="#0F172A">+5,8</text><text x="101.8" y="72.1" text-anchor="end" dominant-baseline="central" font-size="11" font-weight="600" fill="#0F172A">Tenaga kerja</text><rect x="162.81" y="65.314" width="90.12" height="13.572" rx="2" fill="#1D4ED8"/><text x="258.93" y="72.1" dominant-baseline="central" font-size="11" font-weight="700" fill="#0F172A">+3,6</text><text x="101.8" y="95.5" text-anchor="end" dominant-baseline="central" font-size="11" font-weight="600" fill="#0F172A">Pestisida &amp; hama</text><rect x="162.81" y="88.714" width="47.56" height="13.572" rx="2" fill="#1D4ED8"/><text x="216.37" y="95.5" dominant-baseline="central" font-size="11" font-weight="700" fill="#0F172A">+1,9</text><text x="101.8" y="118.9" text-anchor="end" dominant-baseline="central" font-size="11" font-weight="600" fill="#0F172A">Transportasi</text><rect x="162.81" y="112.114" width="15.02" height="13.572" rx="2" fill="#1D4ED8"/><text x="183.83" y="118.9" dominant-baseline="central" font-size="11" font-weight="700" fill="#0F172A">+0,6</text><text x="101.8" y="142.3" text-anchor="end" dominant-baseline="central" font-size="11" font-weight="600" fill="#0F172A">Lain-lain</text><rect x="152.80" y="135.514" width="10.01" height="13.572" rx="2" fill="#0E9384"/><text x="146.80" y="142.3" text-anchor="end" dominant-baseline="central" font-size="11" font-weight="700" fill="#0F172A">−0,4</text></svg>
+      <figcaption class="source"><strong>Sumber:</strong> Data contoh fiktif · dekomposisi biaya 2021–2025. Total kenaikan +Rp 11,5 ribu/kg; pupuk +Rp 5,8 ribu/kg (50%).</figcaption>
+    </figure>
+  </section>
+
+  <section class="closing" aria-label="Implikasi">
+    <p class="pull">“Peremajaan hanya membeli waktu — bukan pengganti kebun.”</p>
+    <p class="pull-note">Dengan plafon produktivitas +18% (1,24 ton/ha) dan penyusutan kebun 1%/tahun, produktivitas harus tumbuh &gt;1,01%/tahun hanya agar produksi tidak turun; tren aktual −2,4%/tahun.</p>
+  </section>
+
+  <footer class="colophon">
+    <div class="colophon-left">
+      <strong>Sumber &amp; catatan</strong> · Contoh template fiktif Koperasi Kopi Aruna (2019–2025) — seluruh angka tidak nyata, dibuat hanya untuk mendemokan tata letak dashboard + PDF. Ganti dengan data terverifikasi dari <code>data/story.json</code> sebelum dipakai.
+    </div>
+    <div class="colophon-right">
+      Koperasi Kopi Aruna · A4 · 2026
+      <span>Contoh template fiktif</span>
+    </div>
+  </footer>
+
+</main>
+</body>
+</html>

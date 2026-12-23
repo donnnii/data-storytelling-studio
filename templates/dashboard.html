@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aruna, Kopi Premium yang Kehilangan Lahan Terbaiknya — Contoh dashboard | Data Storytelling</title>
+<meta name="description" content="Contoh template fiktif: dashboard interaktif Editorial Bento dengan KPI strip, empat panel (toggle tren/kontribusi, kelas umur/hama, Top 10/Top 5, simulasi dua slider), tooltip, dan tiga takeaway. Semua angka fiktif.">
+<!--
+  TEMPLATE · Editorial Bento dashboard (fictional sample: Koperasi Kopi Aruna — NOT real data).
+  Copy this file to output/<project>/dashboard.html and replace the sample JSON + copy.
+  For a reproducible build, keep the JSON in data/story.json and inject it with a small
+  build_dashboard.py (see output/esw-demak/scripts/build_dashboard.py).
+  Offline: D3 v7 is loaded from assets/vendor/d3.v7.min.js (relative to the project root).
+  Companion static PDF: dashboard.pdf, generated from dashboard-print.html.
+-->
+<style>
+  :root{
+    --bg:#EDF0F4; --surface:#FFFFFF; --surface-2:#F2F4F7; --ink:#0F172A; --ink-2:#334155; --muted:#64748B; --soft:#94A3B8;
+    --line:#E2E8F0; --line-2:#EEF2F6; --accent:#1D4ED8; --teal:#0E9384; --gold:#D97706; --good:#15803D; --bad:#DC2626;
+    --sans:"Segoe UI","Helvetica Neue",Arial,sans-serif; --serif:"Palatino Linotype","Book Antiqua",Palatino,"Iowan Old Style",Georgia,serif;
+    --radius:18px; --shadow:0 1px 2px rgba(15,23,42,.04),0 10px 28px rgba(15,23,42,.07);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,p{margin:0}
+  button{font:inherit;color:inherit}
+  a{color:inherit}
+  .wrap{width:min(1240px,calc(100% - 40px));margin-inline:auto}
+  .skip-link{position:absolute;left:12px;top:-60px;z-index:100;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;text-decoration:none;font-size:13px}
+  .skip-link:focus{top:10px}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+  [hidden]{display:none!important}
+
+  /* top + intro */
+  .top{padding:16px 0 0}
+  .top-row{display:flex;justify-content:space-between;align-items:center;gap:14px}
+  .brand{display:inline-flex;align-items:center;gap:9px;font:700 11px/1.2 var(--sans);letter-spacing:.13em;text-transform:uppercase}
+  .brand i{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:0 0 auto}
+  .dl{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:700 12.5px/1.2 var(--sans);
+      padding:9px 16px;border-radius:999px;background:var(--ink);color:var(--bg);min-height:38px;transition:background .2s,gap .2s}
+  .dl:hover{background:var(--accent);gap:12px}
+  .intro{padding:14px 0 14px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px 36px;flex-wrap:wrap}
+  .intro-copy{max-width:840px}
+  .kicker{font:700 10.5px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:7px}
+  h1{font:700 clamp(1.9rem,3.3vw,2.75rem)/1.06 var(--serif);letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+  h1 em{font-style:italic;color:var(--accent)}
+  .sub{color:var(--ink-2);font-size:14.5px;line-height:1.55;max-width:62em}
+  .intro-meta{display:flex;flex-wrap:wrap;gap:5px 14px;color:var(--muted);font-size:12px;white-space:nowrap;padding-bottom:3px}
+  .intro-meta span{display:inline-flex;align-items:center;gap:14px}
+  .intro-meta span + span::before{content:"·";color:var(--soft)}
+
+  /* KPI tiles (bento) */
+  .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:13px 15px 12px;min-width:0;position:relative;overflow:hidden}
+  .kpi--accent{background:var(--ink);border-color:var(--ink)}
+  .kpi--accent .kpi-label{color:#94A3B8}
+  .kpi--accent .kpi-value{color:#93C5FD}
+  .kpi--accent .kpi-value span{color:#CBD5E1}
+  .kpi--accent .kpi-note{color:#CBD5E1}
+  .kpi-label{font:700 9.5px/1.25 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpi-value{font:700 clamp(1.4rem,2vw,1.72rem)/1.1 var(--serif);letter-spacing:-.015em;margin-top:4px;white-space:nowrap;color:var(--ink)}
+  .kpi-value span{font:700 10.5px/1.2 var(--sans);letter-spacing:0;color:var(--muted);margin-left:2px}
+  .kpi-value--neg{color:var(--bad)}
+  .kpi-note{font-size:11.5px;line-height:1.35;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* dashboard grid */
+  .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;margin-top:12px}
+  .panel{grid-column:span 12;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+         padding:15px 17px 12px;display:flex;flex-direction:column;min-width:0}
+  .panel--a,.panel--d{grid-column:span 7}
+  .panel--b,.panel--c{grid-column:span 5}
+  .p-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px 14px;flex-wrap:wrap;margin-bottom:2px}
+  .p-head > div:first-child{min-width:0}
+  .p-label{font:700 9.5px/1.2 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+  .panel h2{font:700 clamp(1.02rem,1.35vw,1.18rem)/1.25 var(--serif);letter-spacing:-.008em;color:var(--ink);text-wrap:balance}
+  .seg{display:inline-flex;gap:4px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:999px;padding:3px;flex:0 0 auto}
+  .seg button{appearance:none;border:0;background:transparent;border-radius:999px;padding:5px 10px;font:600 11.5px/1.2 var(--sans);color:var(--muted);cursor:pointer;white-space:nowrap;min-height:26px;transition:background .18s,color .18s}
+  .seg button:hover{color:var(--ink)}
+  .seg button[aria-pressed="true"]{background:var(--accent);color:#FFFFFF}
+  .chart{width:100%;height:232px;margin-top:2px}
+  .chart svg{display:block;width:100%;height:100%;overflow:visible}
+  .nojs{display:grid;place-items:center;height:100%;color:var(--muted);font-size:13px;text-align:center}
+  .p-insight{margin-top:7px;padding-top:8px;border-top:1px solid var(--line-2);font-size:12px;line-height:1.48;color:var(--ink-2);min-height:36px}
+  .p-insight b{color:var(--ink)}
+  .p-src{margin-top:4px;color:var(--soft);font-size:10.5px;line-height:1.35}
+  .lg{display:inline-flex;align-items:center;gap:5px;font:600 10.5px/1 var(--sans);color:var(--muted);white-space:nowrap}
+  .lg i{width:8px;height:8px;border-radius:2px;display:inline-block}
+  .lg i.kt{background:var(--accent)} .lg i.bg{background:var(--teal)}
+
+  /* simulation */
+  .sim-grid{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:6px 14px;align-items:start;margin-top:2px}
+  .sim-ctrl{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .sim-row label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:700 11.5px/1.3 var(--sans);color:var(--ink-2)}
+  .sim-row output{font:700 1.05rem/1 var(--serif);color:var(--ink);white-space:nowrap}
+  .sim-row input[type="range"]{width:100%;height:24px;margin:0;accent-color:var(--accent);cursor:pointer;display:block}
+  .sim-scale{display:flex;justify-content:space-between;color:var(--soft);font-size:10.5px;margin-top:-2px}
+  .sim-result{display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:8px;padding:8px 10px;margin-top:2px}
+  .sim-big{font:700 1.6rem/1 var(--serif);color:var(--accent);white-space:nowrap;letter-spacing:-.01em}
+  .sim-big .u{font:700 10.5px/1.2 var(--sans);color:var(--muted);letter-spacing:0;margin-left:2px}
+  .sim-meta{font-size:11px;line-height:1.35;color:var(--muted);min-width:0}
+  .sim-meta span{display:block}
+  .sim-meta span:first-child{color:var(--ink-2);font-weight:600}
+  .sim-ctrl .p-insight{margin-top:0;padding-top:0;border-top:0;min-height:0;font-size:11.5px}
+
+  /* takeaways + footer */
+  .takeaways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:12px;background:var(--ink);color:#CBD5E1;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+  .tk{display:flex;gap:11px;padding:15px 18px 15px 16px;border-left:1px solid rgba(255,255,255,.10);min-width:0}
+  .tk:first-child{border-left:0}
+  .tk .n{font:700 1.05rem/1.1 var(--serif);color:#FBBF24;flex:0 0 auto}
+  .tk p{font-size:12px;line-height:1.5;color:#CBD5E1}
+  .tk b{color:#fff;font-weight:700}
+  footer{display:flex;justify-content:space-between;gap:10px 26px;flex-wrap:wrap;padding:12px 2px 20px;color:var(--soft);font-size:11px;line-height:1.5}
+  footer p:first-child{max-width:980px}
+  footer b{color:var(--muted)}
+  footer a{color:var(--ink);font-weight:600}
+
+  /* tooltip */
+  .tooltip{position:fixed;z-index:80;left:0;top:0;max-width:250px;background:var(--ink);color:#F8FAFC;padding:8px 11px 9px;border-radius:9px;
+           pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14);font:500 12px/1.4 var(--sans)}
+  .tooltip .tip-title{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#94A3B8;font-weight:700;margin-bottom:2px}
+  .tooltip .tip-value{font:700 17px/1.15 var(--serif);color:#fff;letter-spacing:-.01em}
+  .tooltip .tip-note{font-size:11px;color:#CBD5E1;margin-top:3px}
+
+  @media (max-width: 1040px){
+    .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .panel--a,.panel--b,.panel--c,.panel--d{grid-column:span 12}
+    .takeaways{grid-template-columns:1fr}
+    .tk{border-left:0;border-top:1px solid rgba(255,255,255,.10)}
+    .tk:first-child{border-top:0}
+  }
+  @media (max-width: 640px){
+    .wrap{width:calc(100% - 24px)}
+    .top{padding-top:12px}
+    .intro{padding:12px 0 12px}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .kpi{padding:12px 13px 11px !important}
+    .kpi:last-child{grid-column:1 / -1}
+    .kpi-label{font-size:9px;white-space:normal}
+    .kpi-value{font-size:1.45rem}
+    .kpi-note{font-size:11px;white-space:normal;overflow:visible}
+    .panel{padding:13px 12px 10px}
+    .chart{height:236px}
+    .sim-grid{grid-template-columns:1fr;gap:8px}
+    .sim-ctrl .p-insight{min-height:36px}
+    .p-head{gap:6px 10px}
+    .seg button{padding:5px 9px}
+    footer{padding-bottom:16px}
+  }
+  @media (prefers-reduced-motion: reduce){ *{transition-duration:.001ms !important;animation-duration:.001ms !important} }
+</style>
+</head>
+<body id="top">
+<a class="skip-link" href="#dashboard">Lewati ke dashboard</a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <span class="brand"><i aria-hidden="true"></i> Data Storytelling</span>
+    <a class="dl" href="dashboard.pdf" download="Ringkasan-Aruna.pdf">Unduh PDF <span aria-hidden="true">↓</span></a>
+  </div>
+</header>
+
+<main class="wrap" id="dashboard">
+  <section class="intro" aria-labelledby="dash-title">
+    <div class="intro-copy">
+      <p class="kicker">Koperasi Kopi Aruna · Contoh template · 2026</p>
+      <h1 id="dash-title">Aruna, Kopi Premium yang Kehilangan <em>Lahan Terbaiknya</em></h1>
+      <p class="sub">Harga jual dan ekspor mencetak rekor — tetapi kebun menua, hama menyebar, dan produktivitas justru turun. <b>Semua angka di halaman ini fiktif</b> dan hanya untuk mendemokan template.</p>
+    </div>
+    <div class="intro-meta" aria-label="Cakupan data contoh"><span>Contoh fiktif</span><span>3 kecamatan · 9 desa</span><span>Data 2019–2025</span></div>
+  </section>
+
+  <!-- ============ KPI STRIP (max 5) ============ -->
+  <section class="kpis" aria-label="Lima angka kunci (contoh)" id="kpis"></section>
+
+  <!-- ============ BENTO GRID (max 4 panels) ============ -->
+  <section class="grid" aria-label="Empat panel analisis (contoh)">
+
+    <article class="panel panel--a" aria-labelledby="pa-title">
+      <div class="p-head">
+        <div>
+          <p class="p-label">A · Harga &amp; biaya</p>
+          <h2 id="pa-title">Harga naik, margin menipis</h2>
+        </div>
+        <div class="seg" role="group" aria-label="Tampilan panel A">
+          <button type="button" data-a="trend" aria-pressed="true">Tren harga &amp; biaya</button>
+          <button type="button" data-a="contrib" aria-pressed="false">Kontribusi biaya</button>
+        </div>
+      </div>
+      <div class="chart" id="chart-a"><p class="nojs">Grafik interaktif membutuhkan JavaScript.</p></div>
+      <p class="p-insight" id="insight-a" aria-live="polite"></p>
+      <p class="p-src" id="src-a"></p>
+    </article>
+
+    <article class="panel panel--b" aria-labelledby="pb-title">
+      <div class="p-head">
+        <div>
+          <p class="p-label">B · Tekanan kebun</p>
+          <h2 id="pb-title">Kebun menua, hama menyebar</h2>
+        </div>
+        <div class="seg" role="group" aria-label="Tampilan panel B">
+          <button type="button" data-b="classes" aria-pressed="true">Kelas umur kebun</button>
+          <button type="button" data-b="shares" aria-pressed="false">Hama per kecamatan</button>
+        </div>
+      </div>
+      <div class="chart" id="chart-b"><p class="nojs">Grafik interaktif membutuhkan JavaScript.</p></div>
+      <p class="p-insight" id="insight-b" aria-live="polite"></p>
+      <p class="p-src" id="src-b"></p>
+    </article>
+
+    <article class="panel panel--c" aria-labelledby="pc-title">
+      <div class="p-head">
+        <div>
+          <p class="p-label">C · Siapa paling terpapar</p>
+          <h2 id="pc-title">Kebun berisiko menumpuk di dua kecamatan</h2>
+        </div>
+        <div class="seg" role="group" aria-label="Tampilan panel C">
+          <button type="button" data-c="10" aria-pressed="true">Top 10</button>
+          <button type="button" data-c="5" aria-pressed="false">Top 5</button>
+        </div>
+      </div>
+      <div class="chart" id="chart-c"><p class="nojs">Grafik interaktif membutuhkan JavaScript.</p></div>
+      <p class="p-insight" id="insight-c" aria-live="polite"></p>
+      <p class="p-src"><span class="lg"><i class="kt"></i>Sukamaju</span> &nbsp; <span class="lg"><i class="bg"></i>Cikarang</span> &nbsp; · Data contoh · indeks risiko kebun 0–1, rata-rata per desa</p>
+    </article>
+
+    <article class="panel panel--d" aria-labelledby="pd-title">
+      <div class="p-head">
+        <div>
+          <p class="p-label">D · Simulasi</p>
+          <h2 id="pd-title">Berapa tahun ekspor bisa kembali ke puncak 2022?</h2>
+        </div>
+      </div>
+      <div class="sim-grid">
+        <div class="sim-ctrl">
+          <div class="sim-row">
+            <label for="sim-g">Pertumbuhan produktivitas <output id="sim-g-out" for="sim-g">+3,0%</output></label>
+            <input type="range" id="sim-g" min="0" max="8" step="0.1" value="3">
+            <div class="sim-scale"><span>0%</span><span>+8% per tahun</span></div>
+          </div>
+          <div class="sim-row">
+            <label for="sim-l">Penyusutan luas kebun <output id="sim-l-out" for="sim-l">−1,0%</output></label>
+            <input type="range" id="sim-l" min="0" max="4" step="0.1" value="1">
+            <div class="sim-scale"><span>0%</span><span>−4% per tahun</span></div>
+          </div>
+          <div class="sim-result" aria-live="polite">
+            <div class="sim-big" id="sim-years"></div>
+            <div class="sim-meta"><span id="sim-years-note"></span><span id="sim-extra"></span></div>
+          </div>
+          <p class="p-insight" id="sim-insight"></p>
+        </div>
+        <div class="chart" id="chart-d" role="img" aria-label="Grafik lintasan produksi kopi 2025–2055 pada skenario simulasi."></div>
+      </div>
+      <p class="p-src" id="src-d"></p>
+    </article>
+
+  </section>
+
+  <!-- ============ TAKEAWAYS (max 3) ============ -->
+  <section class="takeaways" aria-label="Tiga hal untuk dibawa pulang" id="takeaways"></section>
+
+  <footer>
+    <p><b>Contoh template (data fiktif):</b> Koperasi Kopi Aruna, 2019–2025 — bukan data nyata. Ganti seluruh isi <code>story-data</code> dan salin di README proyek. <b>Versi cetak:</b> <a href="dashboard.pdf" download="Ringkasan-Aruna.pdf">dashboard.pdf</a> (A4, 1 halaman).</p>
+    <p>Data Storytelling · template Editorial Bento</p>
+  </footer>
+</main>
+
+<div class="tooltip" id="tooltip" role="tooltip" hidden>
+  <div class="tip-title"></div>
+  <div class="tip-value"></div>
+  <div class="tip-note"></div>
+</div>
+
+<!-- ============ SINGLE SOURCE OF TRUTH (replace with your verified data) ============ -->
+<script id="story-data" type="application/json">
+{
+  "meta": {"title": "Aruna, Kopi Premium yang Kehilangan Lahan Terbaiknya", "kicker": "Koperasi Kopi Aruna · Contoh template · 2026"},
+  "kpis": [
+    {"label": "Harga rata-rata 2025", "value": "Rp 48,2", "unit": "rb/kg", "note": "Naik 22% dari 2021 (Rp 39,5 rb)", "accent": true},
+    {"label": "Ekspor 2025", "value": "1.240", "unit": "ton", "note": "Rekor · +9,7% dari 2024"},
+    {"label": "Kebun berumur >20 th", "value": "61", "unit": "%", "note": "5.124 dari 8.400 ha"},
+    {"label": "Terserang hama 2025", "value": "312", "unit": "ha", "note": "86% di Sukamaju & Cikarang"},
+    {"label": "Tren produktivitas", "value": "−2,4", "unit": "%/th", "note": "2020–2025 · 1,18 → 1,05 ton/ha", "neg": true}
+  ],
+  "panelA": {
+    "trend": {
+      "labels": ["2021", "2022", "2023", "2024", "2025"],
+      "yDomain": [0, 55], "yTicks": [0, 10, 20, 30, 40, 50], "axisTitle": "Rp ribu per kg",
+      "series": [
+        {"name": "Harga jual", "values": [39.5, 42.0, 45.5, 46.8, 48.2], "color": "#0E9384", "strong": true},
+        {"name": "Biaya produksi", "values": [24.1, 26.0, 29.5, 32.8, 35.6], "color": "#1D4ED8", "strong": true},
+        {"name": "Margin", "values": [15.4, 16.0, 16.0, 14.0, 12.6], "color": "#D97706", "strong": false}
+      ],
+      "insight": "Harga jual naik <b>22%</b> (Rp 39,5 → 48,2 ribu/kg), tetapi biaya produksi naik <b>48%</b> — margin menyusut dari Rp 15,4 ke <b>Rp 12,6 ribu/kg</b>.",
+      "source": "Data contoh fiktif · rata-rata tertimbang 9 desa, 2021–2025 · harga dan biaya per kg ceri kering"
+    },
+    "contrib": {
+      "rows": [
+        {"label": "Pupuk & nutrisi", "value": 5.8, "note": "Naik 71% — porsi terbesar kenaikan biaya."},
+        {"label": "Tenaga kerja", "value": 3.6, "note": "Upah petik naik 18% (2021–2025)."},
+        {"label": "Pestisida & hama", "value": 1.9, "note": "Menyusul serangan hama 2023–2025."},
+        {"label": "Transportasi", "value": 0.6, "note": "Naik tipis."},
+        {"label": "Lain-lain", "value": -0.4, "note": "Efisiensi pengemasan."}
+      ],
+      "maxPos": 5.8, "maxNeg": 0.4, "unit": "rb/kg",
+      "insight": "<b>+Rp 5,8 ribu/kg</b> dari kenaikan biaya Rp 11,5 ribu/kg (2021–2025) berasal dari pupuk &amp; nutrisi; pestisida &amp; hama +Rp 1,9 ribu/kg.",
+      "source": "Data contoh fiktif · dekomposisi biaya produksi 2021–2025 (total +Rp 11,5 ribu/kg)"
+    }
+  },
+  "panelB": {
+    "classes": {
+      "rows": [
+        {"name": ">30 tahun", "value": 1860},
+        {"name": "21–30 tahun", "value": 3264},
+        {"name": "11–20 tahun", "value": 2184},
+        {"name": "≤10 tahun", "value": 1092}
+      ],
+      "highlight": [">30 tahun", "21?30 tahun"], "total": 8400, "unit": "ha", "max": 3600,
+      "insight": "<b>61%</b> dari 8.400 ha berumur &gt;20 tahun (5.124 ha); hanya <b>1.092 ha</b> (13%) kebun berumur ≤10 tahun.",
+      "source": "Data contoh fiktif · survei kebun 2025 · kelas umur menurut tahun tanam"
+    },
+    "shares": {
+      "rows": [
+        {"name": "Sukamaju", "pct": 9.4, "note": "112 ha dari 1.190 ha wilayah."},
+        {"name": "Cikarang", "pct": 7.8, "note": "156 ha dari 2.000 ha wilayah."},
+        {"name": "Tanjung", "pct": 2.1, "note": "44 ha dari 2.100 ha wilayah."}
+      ],
+      "highlight": ["Sukamaju", "Cikarang"], "max": 12,
+      "insight": "<b>312 ha</b> kebun terserang hama; <b>86%</b> di Sukamaju (9,4% luas wilayah) dan Cikarang (7,8%). Tanjung hanya 2,1%.",
+      "source": "Data contoh fiktif · pencatatan hama 2025 · % luas wilayah kecamatan"
+    }
+  },
+  "panelC": {
+    "rows": [
+      {"name": "Wanasari", "full": "Sukamaju–Wanasari", "group": "Sukamaju", "value": 0.82, "max": 1.0, "highShare": 64, "note": "Kebun tua di lereng, akses air terbatas."},
+      {"name": "Mekarsari", "full": "Sukamaju–Mekarsari", "group": "Sukamaju", "value": 0.78, "max": 1.0, "highShare": 61, "note": "Serangan hama berulang 2023–2025."},
+      {"name": "Cibeureum", "full": "Cikarang–Cibeureum", "group": "Cikarang", "value": 0.74, "max": 1.0, "highShare": 57, "note": "Kebun tua, drainase buruk."},
+      {"name": "Pasirjaya", "full": "Sukamaju–Pasirjaya", "group": "Sukamaju", "value": 0.71, "max": 1.0, "highShare": 55, "note": "Dominasi kebun >30 tahun."},
+      {"name": "Cimuncang", "full": "Sukamaju–Cimuncang", "group": "Sukamaju", "value": 0.68, "max": 1.0, "highShare": 52, "note": "Margin terendah di kecamatan."},
+      {"name": "Sukamulya", "full": "Cikarang–Sukamulya", "group": "Cikarang", "value": 0.65, "max": 1.0, "highShare": 49, "note": "Hama mulai menyebar 2024."},
+      {"name": "Kertajaya", "full": "Sukamaju–Kertajaya", "group": "Sukamaju", "value": 0.62, "max": 1.0, "highShare": 46, "note": "Setengah kebun berumur >20 tahun."},
+      {"name": "Cipinang", "full": "Cikarang–Cipinang", "group": "Cikarang", "value": 0.59, "max": 1.0, "highShare": 43, "note": "Akses jalan terbatas."},
+      {"name": "Sindangjaya", "full": "Sukamaju–Sindangjaya", "group": "Sukamaju", "value": 0.56, "max": 1.0, "highShare": 40, "note": "Peremajaan mulai 2024."},
+      {"name": "Girimukti", "full": "Cikarang–Girimukti", "group": "Cikarang", "value": 0.53, "max": 1.0, "highShare": 37, "note": "Kebun muda 18% luas desa."}
+    ],
+    "insight10": "<b>Enam dari sepuluh</b> desa teratas ada di Sukamaju, empat di Cikarang. Wanasari tertinggi (<b>0,82</b>), disusul Mekarsari 0,78 dan Cibeureum 0,74.",
+    "insight5": "<b>Empat dari lima</b> desa teratas ada di Sukamaju; satu di Cikarang (Cibeureum). Indeks risiko rata-rata wilayah <b>0,34</b>."
+  },
+  "panelD": {
+    "base": 1240, "target": 1320, "baseYear": 2025, "targetYear": 2022,
+    "targetLabel": "Target 2022", "targetName": "puncak 2022",
+    "baseYield": 1.05, "capYield": 1.24, "capLabel": "Plafon 1,24 ton/ha", "unit": "ton",
+    "axisTitle": "Produksi kopi (ton)",
+    "formulaNote": "Model ilustratif: 1.240 × (1 − L)<sup>t</sup> × min((1 + g)<sup>t</sup>, 1,18) · target 1.320 ton (puncak 2022) · plafon 1,24 ton/ha (+18%) · bukan proyeksi"
+  },
+  "takeaways": [
+    {"n": "01", "html": "<b>Kabar baiknya rapuh.</b> Harga dan ekspor mencetak rekor, tetapi margin menyusut dan 61% kebun berumur lebih dari 20 tahun."},
+    {"n": "02", "html": "<b>Tekanan menumpuk di Sukamaju–Cikarang.</b> 86% lahan terserang hama ada di dua kecamatan; enam dari sepuluh desa berisiko tertinggi di Sukamaju."},
+    {"n": "03", "html": "<b>Peremajaan hanya membeli waktu.</b> Dengan plafon +18%, produktivitas harus tumbuh &gt;1,01%/tahun hanya agar produksi tidak turun saat kebun menyusut 1%/tahun; tren aktual −2,4%/tahun."}
+  ]
+}
+</script>
+<script src="assets/vendor/d3.v7.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var DATA = JSON.parse(document.getElementById('story-data').textContent);
+  var hasD3 = typeof d3 !== 'undefined';
+  var FONT = '"Segoe UI","Helvetica Neue",Arial,sans-serif';
+  var C = { ink: '#0F172A', ink2: '#334155', muted: '#64748B', soft: '#94A3B8', line2: '#EEF2F6', accent: '#1D4ED8', teal: '#0E9384', gold: '#D97706', context: '#CBD5E1', grid: '#94A3B8', surface: '#FFFFFF' };
+  var GROUP_COLOR = { 'Sukamaju': C.accent, 'Cikarang': C.teal };
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function fmtN(v, d) { d = d == null ? 0 : d; return Number(v).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function fmtInt(v) { return fmtN(Math.round(v), 0); }
+  function fmt(v, d, sign) { v = Number(v); var s = fmtN(Math.abs(v), d == null ? 0 : d); return v < 0 ? '\u2212' + s : (sign && v > 0 ? '+' + s : s); }
+  function debounce(fn, ms) { var t; return function () { var a = arguments; clearTimeout(t); t = setTimeout(function () { fn.apply(null, a); }, ms); }; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* ---------- static copy slots from story-data ---------- */
+  document.getElementById('kpis').innerHTML = DATA.kpis.map(function (k) {
+    var cls = 'kpi' + (k.accent ? ' kpi--accent' : '');
+    return '<div class="' + cls + '"><div class="kpi-label">' + esc(k.label) + '</div>' +
+      '<div class="kpi-value' + (k.neg ? ' kpi-value--neg' : '') + '">' + esc(k.value) + '<span>' + esc(k.unit) + '</span></div>' +
+      '<div class="kpi-note">' + esc(k.note) + '</div></div>';
+  }).join('');
+  document.getElementById('takeaways').innerHTML = DATA.takeaways.map(function (t) {
+    return '<div class="tk"><span class="n">' + esc(t.n) + '</span><p>' + t.html + '</p></div>';
+  }).join('');
+  document.getElementById('src-d').innerHTML = DATA.panelD.formulaNote;
+
+  /* ---------- shared tooltip (hover, focus, tap; Esc/blur/scroll hides) ---------- */
+  var tipEl = document.getElementById('tooltip'), tipT = tipEl.querySelector('.tip-title'), tipV = tipEl.querySelector('.tip-value'), tipN = tipEl.querySelector('.tip-note'), tipOwner = null;
+  function showTip(tip, x, y, owner) {
+    tipT.textContent = tip.title || ''; tipV.textContent = tip.value || ''; tipN.textContent = tip.note || ''; tipN.style.display = tip.note ? '' : 'none';
+    tipEl.hidden = false; tipOwner = owner || null;
+    var w = tipEl.offsetWidth, h = tipEl.offsetHeight, left = clamp(x + 14, 8, window.innerWidth - w - 8), top = y + 14;
+    if (top + h > window.innerHeight - 8) top = y - h - 12;
+    tipEl.style.transform = 'translate(' + Math.round(left) + 'px,' + Math.round(clamp(top, 8, window.innerHeight - h - 8)) + 'px)';
+  }
+  function hideTip() { tipEl.hidden = true; tipOwner = null; }
+  function bindTip(sel, getTip) {
+    sel.on('pointerenter pointermove', function (ev) { var t = getTip(this, ev); if (t) showTip(t, ev.clientX, ev.clientY, this); })
+      .on('pointerleave', hideTip)
+      .on('focus', function () { var t = getTip(this, null); if (!t) return; var r = this.getBoundingClientRect(); showTip(t, r.left + r.width / 2, r.top + Math.min(r.height / 2, 16), this); })
+      .on('blur', hideTip)
+      .on('keydown', function (ev) { if (ev.key === 'Escape') hideTip(); });
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideTip(); });
+  document.addEventListener('pointerdown', function (e) { if (tipOwner && e.target !== tipOwner && !(tipOwner.contains && tipOwner.contains(e.target))) hideTip(); }, true);
+  window.addEventListener('scroll', function () { if (!tipEl.hidden && tipOwner !== document.activeElement) hideTip(); }, { passive: true });
+
+  /* ---------- shared svg helpers ---------- */
+  function newSvg(host, H, label) {
+    var W = Math.max(260, Math.round(host.clientWidth || 520));
+    host.innerHTML = '';
+    var svg = d3.select(host).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', label || '');
+    return { W: W, svg: svg, mobile: W < 520 };
+  }
+  function axisTxt(sel, size) { return sel.attr('font-family', FONT).attr('font-size', size || 10.5).attr('fill', C.muted); }
+  function endLabels(svg, items, xText, yMin, yMax, gap, size) {
+    var arr = items.slice().sort(function (a, b) { return b.y - a.y; }), limit = yMax;
+    arr.forEach(function (lb) {
+      var yy = Math.min(lb.y, limit); if (yy < yMin) yy = yMin; limit = yy - gap;
+      svg.append('text').attr('x', xText).attr('y', yy + 4).attr('font-family', FONT).attr('font-size', size).attr('font-weight', lb.weight || 600).attr('fill', lb.color).text(lb.name);
+    });
+  }
+
+  /* ================= PANEL A: trend lines / contribution bars ================= */
+  function drawTrend() {
+    var host = document.getElementById('chart-a'); if (!host || !hasD3 || !host.clientWidth) return;
+    var d = DATA.panelA.trend, labels = d.labels, H = 232, aria = 'Grafik garis ' + labels[0] + '–' + labels[labels.length - 1] + ': ' + d.series.map(function (s) { return s.name + ' ' + fmt(s.values[0], 1) + ' ke ' + fmt(s.values[s.values.length - 1], 1) + ' ribu rupiah per kg'; }).join('; ') + '.';
+    var o = newSvg(host, H, aria), W = o.W, svg = o.svg, mobile = o.mobile;
+    var m = { top: 22, right: mobile ? 82 : 96, bottom: 22, left: mobile ? 30 : 34 };
+    var x = d3.scalePoint().domain(labels).range([m.left, W - m.right]);
+    var y = d3.scaleLinear().domain(d.yDomain).range([H - m.bottom, m.top]);
+    axisTxt(svg.append('text').attr('x', 0).attr('y', 10).attr('font-size', 10)).text(d.axisTitle);
+    d.yTicks.forEach(function (t) {
+      svg.append('line').attr('x1', m.left).attr('x2', W - m.right).attr('y1', y(t)).attr('y2', y(t)).attr('stroke', t === 0 ? C.grid : C.line2).attr('stroke-width', 1);
+      axisTxt(svg.append('text').attr('x', m.left - 6).attr('y', y(t) + 3.5).attr('text-anchor', 'end')).text(fmtInt(t));
+    });
+    labels.forEach(function (lab) { axisTxt(svg.append('text').attr('x', x(lab)).attr('y', H - 6).attr('text-anchor', 'middle')).text(lab); });
+    var line = d3.line().x(function (v, i) { return x(labels[i]); }).y(function (v) { return y(v); }).curve(d3.curveMonotoneX), labs = [];
+    d.series.forEach(function (s) {
+      var lx = x(labels[labels.length - 1]), ly = y(s.values[s.values.length - 1]);
+      svg.append('path').datum(s.values).attr('fill', 'none').attr('stroke', s.color).attr('stroke-width', s.strong ? 2.6 : 1.9).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round').attr('opacity', s.strong ? 1 : 0.9).attr('d', line);
+      svg.append('circle').attr('cx', lx).attr('cy', ly).attr('r', s.strong ? 3.6 : 3).attr('fill', s.color).attr('stroke', C.surface).attr('stroke-width', 1.4);
+      labs.push({ name: s.name, y: ly, color: s.color, weight: s.strong ? 700 : 600 });
+      s.values.forEach(function (v, k) {
+        var hit = svg.append('circle').attr('cx', x(labels[k])).attr('cy', y(v)).attr('r', 11).attr('fill', 'transparent').attr('tabindex', 0).attr('role', 'img').attr('aria-label', s.name + ', ' + labels[k] + ': ' + fmt(v, 1) + ' ribu rupiah per kg');
+        bindTip(hit, function () { return { title: s.name, value: 'Rp ' + fmt(v, 1) + ' rb/kg', note: 'Data contoh fiktif · ' + labels[k] }; });
+      });
+    });
+    endLabels(svg, labs, x(labels[labels.length - 1]) + 8, m.top + 4, H - m.bottom - 2, 13, mobile ? 10 : 11);
+  }
+  function drawContrib() {
+    var host = document.getElementById('chart-a'); if (!host || !hasD3 || !host.clientWidth) return;
+    var d = DATA.panelA.contrib, H = 232, aria = 'Grafik batang divergen kontribusi kenaikan biaya 2021–2025: ' + d.rows.map(function (r) { return r.label + ' ' + fmt(r.value, 1, true) + ' ribu rupiah per kg'; }).join('; ') + '.';
+    var o = newSvg(host, H, aria), W = o.W, svg = o.svg, mobile = o.mobile;
+    var m = { top: 14, right: 18, bottom: 22, left: mobile ? 100 : 118 };
+    var tx0 = m.left + 34, tx1 = W - m.right - 44, zero = tx0 + (tx1 - tx0) * (d.maxNeg / (d.maxPos + d.maxNeg)), posW = tx1 - zero, negW = zero - tx0;
+    var rowH = (H - m.top - m.bottom) / d.rows.length, barH = Math.min(24, rowH * 0.46);
+    svg.append('line').attr('x1', zero).attr('x2', zero).attr('y1', m.top - 4).attr('y2', H - m.bottom).attr('stroke', C.grid).attr('stroke-width', 1.2);
+    axisTxt(svg.append('text').attr('x', zero).attr('y', H - 4).attr('text-anchor', 'middle')).text('0');
+    axisTxt(svg.append('text').attr('x', W - m.right).attr('y', H - 4).attr('text-anchor', 'end')).text(d.unit);
+    d.rows.forEach(function (r, i) {
+      var cy = m.top + i * rowH + rowH / 2, pos = r.value >= 0, span = pos ? posW * (r.value / d.maxPos) : negW * (-r.value / d.maxNeg), bx = pos ? zero : zero - span, val = fmt(r.value, 1, true);
+      svg.append('text').attr('x', m.left - 8).attr('y', cy + 4).attr('text-anchor', 'end').attr('font-family', FONT).attr('font-size', mobile ? 11 : 12).attr('font-weight', 600).attr('fill', C.ink).text(r.label);
+      svg.append('rect').attr('x', bx).attr('y', cy - barH / 2).attr('width', Math.max(span, 1.5)).attr('height', barH).attr('rx', 3).attr('fill', pos ? C.accent : C.teal);
+      svg.append('text').attr('x', pos ? zero + span + 7 : zero - span - 7).attr('y', cy + 4).attr('text-anchor', pos ? 'start' : 'end').attr('font-family', FONT).attr('font-size', 12).attr('font-weight', 700).attr('fill', C.ink).text(val);
+      var hit = svg.append('rect').attr('x', 0).attr('y', cy - rowH / 2).attr('width', W).attr('height', rowH).attr('fill', 'transparent').attr('tabindex', 0).attr('role', 'img').attr('aria-label', r.label + ': ' + val + ' ribu rupiah per kg');
+      bindTip(hit, function () { return { title: r.label + ' · kontribusi biaya', value: val + ' rb/kg', note: 'Data contoh fiktif · ' + r.note }; });
+    });
+  }
+  function setPanelA(view) {
+    if (view === 'contrib') {
+      drawContrib();
+      document.getElementById('insight-a').innerHTML = DATA.panelA.contrib.insight;
+      document.getElementById('src-a').textContent = DATA.panelA.contrib.source;
+    } else {
+      drawTrend();
+      document.getElementById('insight-a').innerHTML = DATA.panelA.trend.insight;
+      document.getElementById('src-a').textContent = DATA.panelA.trend.source;
+    }
+  }
+
+  /* ================= PANEL B: classes / shares bars ================= */
+  function drawClasses() {
+    var host = document.getElementById('chart-b'); if (!host || !hasD3 || !host.clientWidth) return;
+    var d = DATA.panelB.classes, rows = d.rows, H = 232, aria = 'Grafik batang luas kebun per kelas umur: ' + rows.map(function (r) { return r.name + ' ' + fmtInt(r.value) + ' ha'; }).join('; ') + '.';
+    var o = newSvg(host, H, aria), W = o.W, svg = o.svg, mobile = o.mobile;
+    var m = { top: 6, right: mobile ? 54 : 64, bottom: 24, left: mobile ? 84 : 96 };
+    var x = d3.scaleLinear().domain([0, d.max]).range([m.left, W - m.right]), rowH = (H - m.top - m.bottom) / rows.length, barH = Math.min(24, rowH * 0.5);
+    [0, 1800, 3600].forEach(function (t) {
+      svg.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', m.top).attr('y2', H - m.bottom).attr('stroke', t === 0 ? C.grid : C.line2).attr('stroke-width', 1);
+      axisTxt(svg.append('text').attr('x', x(t)).attr('y', H - m.bottom + 15).attr('text-anchor', 'middle')).text(fmtInt(t));
+    });
+    rows.forEach(function (r, i) {
+      var cy = m.top + i * rowH + rowH / 2, hl = d.highlight.indexOf(r.name) !== -1, bw = x(r.value) - m.left, pct = 100 * r.value / d.total;
+      svg.append('text').attr('x', m.left - 8).attr('y', cy + 4).attr('text-anchor', 'end').attr('font-family', FONT).attr('font-size', mobile ? 11 : 12).attr('font-weight', hl ? 700 : 600).attr('fill', hl ? C.ink : C.muted).text(r.name);
+      svg.append('rect').attr('x', m.left).attr('y', cy - barH / 2).attr('width', Math.max(bw, 1.5)).attr('height', barH).attr('rx', 2.5).attr('fill', hl ? C.accent : C.context);
+      svg.append('text').attr('x', m.left + bw + 7).attr('y', cy + 4).attr('font-family', FONT).attr('font-size', 11.5).attr('font-weight', 700).attr('fill', hl ? C.accent : C.ink).text(fmtInt(r.value) + ' ha');
+      var hit = svg.append('rect').attr('x', m.left).attr('y', cy - rowH / 2).attr('width', x(d.max) - m.left).attr('height', rowH).attr('fill', 'transparent').attr('tabindex', 0).attr('role', 'img').attr('aria-label', r.name + ': ' + fmtInt(r.value) + ' ha');
+      bindTip(hit, function () { return { title: 'Kebun ' + r.name, value: fmtInt(r.value) + ' ha', note: fmt(pct, 1) + '% dari ' + fmtInt(d.total) + ' ha · data contoh fiktif' }; });
+    });
+  }
+  function drawShares() {
+    var host = document.getElementById('chart-b'); if (!host || !hasD3 || !host.clientWidth) return;
+    var d = DATA.panelB.shares, rows = d.rows.slice().sort(function (a, b) { return b.pct - a.pct; }), H = 232, aria = 'Grafik batang proporsi luas wilayah terserang hama per kecamatan: ' + rows.map(function (r) { return r.name + ' ' + fmt(r.pct, 1) + '%'; }).join(', ') + '.';
+    var o = newSvg(host, H, aria), W = o.W, svg = o.svg, mobile = o.mobile;
+    var m = { top: 8, right: mobile ? 46 : 58, bottom: 24, left: mobile ? 86 : 102 };
+    var x = d3.scaleLinear().domain([0, d.max]).range([m.left, W - m.right]);
+    [0, 4, 8, 12].forEach(function (t) {
+      svg.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', m.top).attr('y2', H - m.bottom).attr('stroke', t === 0 ? C.grid : C.line2).attr('stroke-width', 1);
+      axisTxt(svg.append('text').attr('x', x(t)).attr('y', H - m.bottom + 15).attr('text-anchor', 'middle')).text(fmtInt(t));
+    });
+    var rowH = (H - m.top - m.bottom) / rows.length, barH = Math.min(30, rowH * 0.46);
+    rows.forEach(function (r, i) {
+      var cy = m.top + i * rowH + rowH / 2, hl = d.highlight.indexOf(r.name) !== -1, bw = x(r.pct) - m.left;
+      svg.append('text').attr('x', m.left - 8).attr('y', cy + 4).attr('text-anchor', 'end').attr('font-family', FONT).attr('font-size', mobile ? 11.5 : 12.5).attr('font-weight', hl ? 700 : 600).attr('fill', hl ? C.ink : C.muted).text(r.name);
+      svg.append('rect').attr('x', m.left).attr('y', cy - barH / 2).attr('width', Math.max(bw, 1.5)).attr('height', barH).attr('rx', 3).attr('fill', hl ? C.accent : C.context);
+      svg.append('text').attr('x', m.left + bw + 7).attr('y', cy + 4).attr('font-family', FONT).attr('font-size', 12).attr('font-weight', 700).attr('fill', hl ? C.accent : C.ink).text(fmt(r.pct, 1) + '%');
+      var hit = svg.append('rect').attr('x', m.left).attr('y', cy - rowH / 2).attr('width', x(d.max) - m.left).attr('height', rowH).attr('fill', 'transparent').attr('tabindex', 0).attr('role', 'img').attr('aria-label', r.name + ': ' + fmt(r.pct, 1) + '% wilayah terserang hama');
+      bindTip(hit, function () { return { title: r.name, value: fmt(r.pct, 1) + '%', note: r.note + ' Data contoh fiktif.' }; });
+    });
+  }
+  function setPanelB(view) {
+    if (view === 'shares') {
+      drawShares();
+      document.getElementById('insight-b').innerHTML = DATA.panelB.shares.insight;
+      document.getElementById('src-b').textContent = DATA.panelB.shares.source;
+    } else {
+      drawClasses();
+      document.getElementById('insight-b').innerHTML = DATA.panelB.classes.insight;
+      document.getElementById('src-b').textContent = DATA.panelB.classes.source;
+    }
+  }
+
+  /* ================= PANEL C: top villages ranking ================= */
+  function drawRisk(n) {
+    var host = document.getElementById('chart-c'); if (!host || !hasD3 || !host.clientWidth) return;
+    var rows = DATA.panelC.rows.slice(0, n), H = 232, aria = 'Grafik batang ' + n + ' desa dengan indeks risiko kebun tertinggi: ' + rows.map(function (r) { return r.full + ' ' + fmt(r.value, 2); }).join('; ') + '.';
+    var o = newSvg(host, H, aria), W = o.W, svg = o.svg, mobile = o.mobile;
+    var m = { top: 4, right: mobile ? 40 : 48, bottom: 22, left: mobile ? 82 : 92 };
+    var x = d3.scaleLinear().domain([0, 1]).range([m.left, W - m.right]), rowH = (H - m.top - m.bottom) / n, barH = Math.min(n === 5 ? 26 : 14, rowH * 0.56);
+    [0, 0.5, 1].forEach(function (t) {
+      svg.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', m.top).attr('y2', H - m.bottom).attr('stroke', t === 0 ? C.grid : C.line2).attr('stroke-width', 1);
+      axisTxt(svg.append('text').attr('x', x(t)).attr('y', H - m.bottom + 15).attr('text-anchor', 'middle')).text(fmt(t, 1));
+    });
+    rows.forEach(function (r, i) {
+      var cy = m.top + i * rowH + rowH / 2, col = GROUP_COLOR[r.group] || C.teal, bw = x(r.value) - m.left;
+      svg.append('text').attr('x', m.left - 8).attr('y', cy + 4).attr('text-anchor', 'end').attr('font-family', FONT).attr('font-size', n === 5 ? 12.5 : (mobile ? 11 : 11.5)).attr('font-weight', 600).attr('fill', C.ink).text(r.name);
+      svg.append('rect').attr('x', m.left).attr('y', cy - barH / 2).attr('width', Math.max(bw, 1.5)).attr('height', barH).attr('rx', 2.5).attr('fill', col);
+      svg.append('text').attr('x', m.left + bw + 7).attr('y', cy + 4).attr('font-family', FONT).attr('font-size', n === 5 ? 12.5 : 11.5).attr('font-weight', 700).attr('fill', C.ink).text(fmt(r.value, 2));
+      var hit = svg.append('rect').attr('x', 0).attr('y', cy - rowH / 2).attr('width', W).attr('height', rowH).attr('fill', 'transparent').attr('tabindex', 0).attr('role', 'img').attr('aria-label', r.full + ': indeks risiko ' + fmt(r.value, 2));
+      bindTip(hit, function () { return { title: r.full, value: 'Indeks risiko ' + fmt(r.value, 2), note: r.note + ' Peringkat ' + (i + 1) + ' · data contoh fiktif.' }; });
+    });
+  }
+  function setPanelC(n) {
+    drawRisk(n);
+    document.getElementById('insight-c').innerHTML = n === 5 ? DATA.panelC.insight5 : DATA.panelC.insight10;
+  }
+
+  /* ================= PANEL D: two-slider scenario simulation ================= */
+  function initSim() {
+    var gEl = document.getElementById('sim-g'), lEl = document.getElementById('sim-l'), host = document.getElementById('chart-d');
+    if (!gEl || !lEl || !host || !hasD3) return;
+    var D = DATA.panelD, base = D.base, target = D.target, baseYear = D.baseYear, capF = D.capYield / D.baseYield;
+    var gOut = document.getElementById('sim-g-out'), lOut = document.getElementById('sim-l-out'), yEl = document.getElementById('sim-years'), yNote = document.getElementById('sim-years-note'), extra = document.getElementById('sim-extra'), ins = document.getElementById('sim-insight');
+    var state = { g: parseFloat(gEl.value) || 0, L: parseFloat(lEl.value) || 0 };
+    function lossTxt(L) { return (L > 0 ? '\u2212' : '') + fmt(L, 1) + '%'; }
+    function capLabel() { return fmt(D.capYield, 2) + ' ton/ha (+' + fmt((capF - 1) * 100, 0) + '%)'; }
+    function model(g, L) {
+      var pts = [{ year: baseYear, prod: base }], catchYear = null;
+      for (var t = 1; t <= 30; t++) {
+        var prod = base * Math.pow(1 - L / 100, t) * Math.min(Math.pow(1 + g / 100, t), capF);
+        pts.push({ year: baseYear + t, prod: prod });
+        if (catchYear === null && prod >= target) catchYear = baseYear + t;
+      }
+      return { pts: pts, catchYear: catchYear, capT: g > 0 ? Math.log(capF) / Math.log(1 + g / 100) : Infinity, yearly: ((1 + g / 100) * (1 - L / 100) - 1) * 100, gMin: L / (100 - L) * 100 };
+    }
+    function draw(res) {
+      if (!host.clientWidth) return;
+      var H = 232, o = newSvg(host, H), W = o.W, svg = o.svg, mobile = o.mobile;
+      var m = { top: 26, right: 12, bottom: 26, left: mobile ? 48 : 54 };
+      var all = res.pts.map(function (p) { return p.prod; }).concat([target, base]), lo = d3.min(all), hi = d3.max(all), pad = Math.max((hi - lo) * 0.1, 20);
+      var x = d3.scaleLinear().domain([baseYear, baseYear + 30]).range([m.left, W - m.right]), y = d3.scaleLinear().domain([lo - pad, hi + pad]).nice().range([H - m.bottom, m.top]);
+      axisTxt(svg.append('text').attr('x', 0).attr('y', 10).attr('font-size', 10)).text(D.axisTitle);
+      y.ticks(4).forEach(function (t) {
+        svg.append('line').attr('x1', m.left).attr('x2', W - m.right).attr('y1', y(t)).attr('y2', y(t)).attr('stroke', C.line2).attr('stroke-width', 1);
+        axisTxt(svg.append('text').attr('x', m.left - 6).attr('y', y(t) + 3.5).attr('text-anchor', 'end').attr('font-size', 10)).text(fmtInt(t));
+      });
+      [0, 10, 20, 30].forEach(function (dt) { var t = baseYear + dt; axisTxt(svg.append('text').attr('x', x(t)).attr('y', H - 8).attr('text-anchor', 'middle').attr('font-size', 10)).text(t); });
+      var ty = y(target);
+      svg.append('line').attr('x1', m.left).attr('x2', W - m.right).attr('y1', ty).attr('y2', ty).attr('stroke', C.accent).attr('stroke-width', 1.5).attr('stroke-dasharray', '5 4');
+      axisTxt(svg.append('text').attr('x', W - m.right - 1).attr('y', ty - 5).attr('text-anchor', 'end').attr('font-size', 10).attr('font-weight', 700)).attr('fill', C.accent).text(D.targetLabel + ' · ' + fmtInt(target));
+      if (isFinite(res.capT) && baseYear + res.capT <= baseYear + 30) {
+        var cx = x(baseYear + res.capT);
+        svg.append('line').attr('x1', cx).attr('x2', cx).attr('y1', m.top - 2).attr('y2', H - m.bottom).attr('stroke', '#D97706').attr('stroke-width', 1.3).attr('stroke-dasharray', '3 4');
+        var right = cx > m.left + (W - m.left - m.right) * 0.66;
+        axisTxt(svg.append('text').attr('x', cx + (right ? -5 : 5)).attr('y', m.top + 8).attr('text-anchor', right ? 'end' : 'start').attr('font-size', 10).attr('font-weight', 700)).attr('fill', '#92400E').text(D.capLabel);
+      }
+      var line = d3.line().x(function (d) { return x(d.year); }).y(function (d) { return y(d.prod); }).curve(d3.curveMonotoneX);
+      svg.append('path').datum(res.pts).attr('fill', 'none').attr('stroke', C.teal).attr('stroke-width', 2.8).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round').attr('d', line);
+      if (res.catchYear !== null) {
+        var cp = res.pts[res.catchYear - baseYear], mx = x(cp.year), my = y(cp.prod);
+        svg.append('circle').attr('cx', mx).attr('cy', my).attr('r', 8).attr('fill', 'none').attr('stroke', C.accent).attr('stroke-width', 1.7).attr('opacity', 0.5);
+        svg.append('circle').attr('cx', mx).attr('cy', my).attr('r', 4).attr('fill', C.accent).attr('stroke', C.surface).attr('stroke-width', 1.5);
+        svg.append('text').attr('x', mx).attr('y', Math.min(my - 13, H - m.bottom - 4)).attr('text-anchor', 'middle').attr('font-family', FONT).attr('font-size', 10.5).attr('font-weight', 700)
+          .attr('fill', C.accent).attr('stroke', C.surface).attr('stroke-width', 3).attr('stroke-linejoin', 'round').attr('paint-order', 'stroke').text('Tercapai ' + cp.year);
+      }
+      host.setAttribute('aria-label', 'Grafik garis produksi ' + baseYear + '–' + (baseYear + 30) + ': produktivitas ' + fmt(state.g, 1, true) + '%/tahun, penyusutan kebun ' + fmt(state.L, 1) + '%/tahun. ' + (res.catchYear !== null ? D.targetName + ' tercapai pada ' + res.catchYear + '.' : D.targetName + ' tidak tercapai dalam 30 tahun.'));
+    }
+    function update(drawNow) {
+      var res = model(state.g, state.L);
+      gOut.textContent = fmt(state.g, 1, true) + '%';
+      lOut.textContent = lossTxt(state.L);
+      if (res.catchYear !== null) { yEl.innerHTML = '<span class="n">' + (res.catchYear - baseYear) + '</span><span class="u">tahun</span>'; yNote.textContent = D.targetName.charAt(0).toUpperCase() + D.targetName.slice(1) + ' tercapai ' + res.catchYear; }
+      else { yEl.innerHTML = '<span class="n">&gt;30</span><span class="u">tahun</span>'; yNote.textContent = 'Tidak tercapai dalam 30 tahun'; }
+      var capTxt = state.g <= 0 ? 'plafon tidak tercapai' : (res.capT > 30 ? 'plafon >30 tahun' : 'plafon ±' + fmt(res.capT, 1) + ' tahun');
+      extra.textContent = 'Produksi ' + fmt(res.yearly, 2, true) + '%/tahun · ' + capTxt;
+      var html = 'Produktivitas <b>' + fmt(state.g, 1, true) + '%/th</b> dan kebun <b>' + lossTxt(state.L) + '/th</b> → produksi <b>' + fmt(res.yearly, 2, true) + '%/th</b>. ';
+      if (state.g <= 0 && state.L <= 0) html += 'Produksi stagnan — ' + D.targetName + ' tidak tercapai tanpa pertumbuhan produktivitas.';
+      else if (res.yearly <= 0.0005) html += 'Tidak akan mengejar ' + D.targetName + ': pertumbuhan produktivitas di bawah syarat agar produksi tidak turun (<b>' + fmt(res.gMin, 2, true) + '%/th</b>).';
+      else if (res.catchYear !== null) html += D.targetName.charAt(0).toUpperCase() + D.targetName.slice(1) + ' tercapai dalam <b>' + (res.catchYear - baseYear) + ' tahun</b>' + (isFinite(res.capT) && res.capT <= 30 ? (res.catchYear <= baseYear + res.capT + 1e-9 ? ' — sebelum plafon.' : ' — setelah plafon; setelah itu produksi kembali turun.') : ' — plafon belum tercapai dalam 30 tahun.');
+      else if (isFinite(res.capT) && res.capT <= 30) html += 'Belum tercapai dalam 30 tahun: plafon tercapai tahun ke-' + fmt(res.capT, 1) + ', lalu produksi turun karena kebun menyusut.';
+      else html += 'Belum tercapai dalam 30 tahun meski produksi masih tumbuh.';
+      ins.innerHTML = html;
+      if (drawNow) draw(res);
+    }
+    gEl.addEventListener('input', function () { state.g = clamp(parseFloat(gEl.value) || 0, 0, 8); update(true); });
+    lEl.addEventListener('input', function () { state.L = clamp(parseFloat(lEl.value) || 0, 0, 4); update(true); });
+    update(true);
+  }
+
+  /* ================= toggles + boot + resize ================= */
+  function wireSeg(attr, fn) {
+    var btns = Array.prototype.slice.call(document.querySelectorAll('.seg button[' + attr + ']'));
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        btns.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        fn(b.getAttribute(attr));
+      });
+    });
+  }
+  wireSeg('data-a', setPanelA);
+  wireSeg('data-b', setPanelB);
+  wireSeg('data-c', function (v) { setPanelC(parseInt(v, 10)); });
+
+  setPanelA('trend'); setPanelB('classes'); setPanelC(10); initSim();
+  var lastW = window.innerWidth;
+  window.addEventListener('resize', debounce(function () {
+    if (window.innerWidth === lastW) return; lastW = window.innerWidth;
+    var a = document.querySelector('.seg button[data-a][aria-pressed="true"]'), b = document.querySelector('.seg button[data-b][aria-pressed="true"]'), c = document.querySelector('.seg button[data-c][aria-pressed="true"]');
+    if (a) setPanelA(a.getAttribute('data-a')); if (b) setPanelB(b.getAttribute('data-b')); if (c) setPanelC(parseInt(c.getAttribute('data-c'), 10));
+    var gEl = document.getElementById('sim-g'); if (gEl) gEl.dispatchEvent(new Event('input'));
+  }, 170));
+})();
+</script>
+</body>
+</html>

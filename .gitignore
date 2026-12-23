@@ -1,0 +1,17 @@
+# Local source material under input/ (keep only the studio scaffolding)
+/input/*
+!/input/README.md
+!/input/brief.example.md
+
+# Generated project folders under output/ (keep only the folder guide)
+/output/*
+!/output/README.md
+
+# Python / OS / editor junk
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.DS_Store
+Thumbs.db
+Desktop.ini

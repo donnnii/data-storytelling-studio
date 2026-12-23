@@ -1,0 +1,20 @@
+# Python packages used by the Data Visualization & Interactive Dashboard Studio scripts.
+# Core (profiling, export, verification)
+pandas>=2.0
+numpy>=1.24
+openpyxl>=3.1
+xlrd>=2.0
+playwright>=1.40
+pillow>=10.0
+pypdf>=4.0
+
+# Optional formats / helpers
+pyarrow>=14.0        # .parquet
+python-docx>=1.1     # .docx manuscripts (text, tables, figures)
+odfpy>=1.4           # .ods
+shapely>=2.0         # GeoJSON validity checks
+geopandas>=0.14      # GeoJSON reprojection / simplification
+matplotlib>=3.8      # optional ad-hoc charts
+
+# After installing playwright, either use an installed Chrome/Edge, or run:
+#   python -m playwright install chromium
